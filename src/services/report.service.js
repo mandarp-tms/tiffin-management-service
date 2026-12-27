@@ -1,6 +1,25 @@
-const { TiffinEntry, TiffinCenter, Pricing, User } = require('../models')
-const { Op } = require('sequelize')
+const { TiffinEntry, TiffinCenter, Pricing, User, sequelize } = require('../models')
+const { Op, QueryTypes } = require('sequelize')
 const ServiceError = require('../utils/ServiceError')
+
+const countPendingPaymentVerifications = async (centerId) => {
+    if (!centerId) return 0
+
+    const [row] = await sequelize.query(
+        `SELECT COUNT(*)::int AS count
+         FROM payments,
+              jsonb_array_elements(COALESCE(transactions, '[]'::jsonb)) AS tx
+         WHERE is_deleted = false
+           AND center_id = :centerId
+           AND tx->>'status' = 'pending'`,
+        {
+            replacements: { centerId },
+            type: QueryTypes.SELECT,
+        }
+    )
+
+    return Number(row?.count) || 0
+}
 
 const getMonthRange = (month) => {
     const targetMonth = month || new Date().toISOString().slice(0, 7)
@@ -44,9 +63,11 @@ const getCenterDashboard = async (requester, dateRange) => {
     const customersServed = await User.count({
         where: { centerId, role: 'user', isActive: true, isDeleted: false },
     })
+    const pendingPaymentVerifications = await countPendingPaymentVerifications(centerId)
 
     return {
         pendingApprovals,
+        pendingPaymentVerifications,
         monthTotal: monthTotal || 0,
         customersServed,
     }

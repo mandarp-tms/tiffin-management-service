@@ -17,7 +17,8 @@
             "acquire": 30000,
             "idle": 10000
         },
-        "FIREBASE_SERVICE_ACCOUNT_PATH": "./src/config/firebase-service-account.json"
+        "FIREBASE_SERVICE_ACCOUNT_PATH": "./src/config/firebase-service-account.json",
+        "CLOUDINARY_FOLDER_PREFIX": "tiffinger/payments"
     },
     "test": {
         "username": "postgres.hufitrdeexdzctayvgws",
@@ -37,7 +38,8 @@
             "acquire": 30000,
             "idle": 10000
         },
-        "FIREBASE_SERVICE_ACCOUNT_PATH": "./src/config/firebase-service-account.json"
+        "FIREBASE_SERVICE_ACCOUNT_PATH": "./src/config/firebase-service-account.json",
+        "CLOUDINARY_FOLDER_PREFIX": "tiffinger/payments"
     },
     "production": {
         "username": "PROD_DB_USER",
@@ -63,6 +65,7 @@
             "acquire": 30000,
             "idle": 10000
         },
-        "FIREBASE_SERVICE_ACCOUNT_PATH": "./src/config/firebase-service-account.json"
+        "FIREBASE_SERVICE_ACCOUNT_PATH": "./src/config/firebase-service-account.json",
+        "CLOUDINARY_FOLDER_PREFIX": "tiffinger/payments"
     }
 }

@@ -56,4 +56,30 @@ const updateCenter = async (req, res) => {
     }
 }
 
-module.exports = { getCenters, getCenter, getCenterCustomers, createCenter, updateCenter }
+const getUpiConfig = async (req, res) => {
+    try {
+        const data = await tiffinCenterService.getUpiConfig(req.params.id)
+        return success(res, data)
+    } catch (err) {
+        if (err instanceof ServiceError) return error(res, err.code, err.message, err.statusCode)
+        console.error('Get UPI config error:', err)
+        return error(res, 'SERVER_ERROR', 'Could not fetch UPI config', 500)
+    }
+}
+
+const updateUpiConfig = async (req, res) => {
+    try {
+        const data = await tiffinCenterService.updateUpiConfig({
+            centerId: req.params.id,
+            ...req.body,
+            requester: req.user,
+        })
+        return success(res, data)
+    } catch (err) {
+        if (err instanceof ServiceError) return error(res, err.code, err.message, err.statusCode)
+        console.error('Update UPI config error:', err)
+        return error(res, 'SERVER_ERROR', 'Could not update UPI config', 500)
+    }
+}
+
+module.exports = { getCenters, getCenter, getCenterCustomers, createCenter, updateCenter, getUpiConfig, updateUpiConfig }

@@ -205,4 +205,66 @@ const updateCenter = async ({ id, status, name, phone, address, requester }) => 
     }
 }
 
-module.exports = { listCenters, getCenterById, getCenterCustomers, createCenter, updateCenter }
+// ── Get center UPI configuration ──
+const getUpiConfig = async (centerId) => {
+    const center = await TiffinCenter.findOne({ where: { id: centerId, isDeleted: false } })
+    if (!center) {
+        throw new ServiceError('NOT_FOUND', 'Tiffin center not found', 404)
+    }
+
+    return {
+        centerId: center.id ?? 0,
+        centerName: center.name || '',
+        upiId: center.upiId || '',
+        payeeName: center.upiPayeeName || center.name || '',
+        phone: center.phone || '',
+        paymentMode: center.paymentMode || 'upi_direct',
+    }
+}
+
+// ── Update center UPI configuration (center owner or admin) ──
+const updateUpiConfig = async ({ centerId, upiId, payeeName, name, phone, requester }) => {
+    if (requester.role === 'center' && Number(requester.centerId) !== Number(centerId)) {
+        throw new ServiceError('FORBIDDEN', 'You can only update UPI settings for your own center', 403)
+    }
+
+    const center = await TiffinCenter.findOne({ where: { id: centerId, isDeleted: false } })
+    if (!center) {
+        throw new ServiceError('NOT_FOUND', 'Tiffin center not found', 404)
+    }
+
+    const trimmedUpi = (upiId || '').trim()
+    const trimmedName = name !== undefined ? String(name || '').trim() : undefined
+
+    if (!trimmedUpi || !/^[\w.-]+@[\w.-]+$/.test(trimmedUpi)) {
+        throw new ServiceError('VALIDATION_ERROR', 'Please enter a valid UPI ID (e.g. name@bank)', 400)
+    }
+    if (name !== undefined && !trimmedName) {
+        throw new ServiceError('VALIDATION_ERROR', 'Center name cannot be empty', 400)
+    }
+
+    const rawPayee = payeeName !== undefined ? payeeName : (center.upiPayeeName || trimmedName || '')
+    const trimmedPayee = String(rawPayee || '').trim()
+    if (!trimmedPayee) {
+        throw new ServiceError('VALIDATION_ERROR', 'Payee business name is required', 400)
+    }
+
+    center.upiId = trimmedUpi
+    center.upiPayeeName = trimmedPayee
+    if (trimmedName !== undefined) center.name = trimmedName
+    if (phone !== undefined) center.phone = (phone || '').trim()
+    center.modifiedBy = requester.id
+
+    await center.save()
+
+    return {
+        centerId: center.id ?? 0,
+        centerName: center.name || '',
+        upiId: center.upiId || '',
+        payeeName: center.upiPayeeName || '',
+        phone: center.phone || '',
+        paymentMode: center.paymentMode || 'upi_direct',
+    }
+}
+
+module.exports = { listCenters, getCenterById, getCenterCustomers, createCenter, updateCenter, getUpiConfig, updateUpiConfig }
