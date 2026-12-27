@@ -9,7 +9,17 @@ Notification.init({
     userId: { type: DataTypes.BIGINT, field: 'user_id', allowNull: false },
     entryId: { type: DataTypes.BIGINT, field: 'entry_id' },
     centerId: { type: DataTypes.BIGINT, field: 'center_id' },
-    type: { type: DataTypes.ENUM('new_tiffin_request', 'tiffin_status_update', 'tiffin_reminder'), allowNull: false },
+    type: {
+        type: DataTypes.ENUM(
+            'new_tiffin_request',
+            'tiffin_status_update',
+            'tiffin_reminder',
+            'payment_submitted',
+            'payment_confirmed',
+            'payment_rejected'
+        ),
+        allowNull: false,
+    },
     title: { type: DataTypes.STRING(150), allowNull: false },
     body: { type: DataTypes.STRING(300), allowNull: false },
     data: { type: DataTypes.JSONB, allowNull: false, defaultValue: {} },
